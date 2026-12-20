@@ -1022,7 +1022,7 @@ document.querySelectorAll('.hero').forEach(i=>i.src=HERO);
 sec();
 
 /* ---------- auth + cloud (Supabase) ---------- */
-const SUPABASE_URL='PASTE_SUPABASE_URL',SUPABASE_ANON_KEY='sb_publishable_9tYS-IwI0SD6oCezqet5vA_2zwO7qEB';
+const SUPABASE_URL='https://zkfbtkhdfkkngnthmeof.supabase.co',SUPABASE_ANON_KEY='sb_publishable_9tYS-IwI0SD6oCezqet5vA_2zwO7qEB';
 let sb=null,uid=null,cq,cbusy=false;
 const cloudOn=()=>!/^PASTE_/.test(SUPABASE_URL)&&window.supabase;
 function cloudQueue(){if(!sb||!uid)return;clearTimeout(cq);cs('Сақталуда…');cq=setTimeout(cloudPush,1200)}
