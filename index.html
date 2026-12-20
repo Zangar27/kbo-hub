@@ -286,6 +286,16 @@ html,body{max-width:100%;overflow-x:hidden}
  .dph>.btn:not(.sm){order:5;flex:1 1 calc(50% - 4px);min-width:0;white-space:nowrap}
  .btn,.btn.ghost{white-space:nowrap}
 }
+
+/* ---------- curator report ---------- */
+.rpbox{background:#2a2c31;color:#f2f2f2;border-radius:14px;padding:18px 20px;margin-top:14px;font:15px/1.55 inherit;white-space:pre-wrap;word-break:break-word;border:1px solid #3a3d44;max-width:640px}
+.rpm{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rpn{max-width:380px;margin-top:14px}
+
+
+a.btn{text-decoration:none;display:inline-block}
+
+.rpcv{display:block;width:100%;max-width:420px;height:auto;margin-top:16px;border-radius:14px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -483,13 +493,13 @@ function vSubs(){
  ${S.subs.map(s=>`<div class="srow"><i class="dot" style="--c:${s.color}"></i><span style="flex:1">${esc(s.name)}</span><button class="btn ghost sm" data-a="delsub" data-id="${s.id}" aria-label="${esc(s.name)} пәнін жою">Жою</button></div>`).join('')||'<div class="mute">Пән жоқ</div>'}
  <h2>Жаңа пән</h2><div class="srow"><input id="ns-n" maxlength="40" placeholder="Пән атауы" aria-label="Пән атауы"><input id="ns-c" type="color" value="#2B6CB0" aria-label="Түсі"><button class="btn" data-a="addsub">Қосу</button></div></div>`;
 }
-const SP={today:{v:[['today','Бүгін']]},plan:{v:[['dp','Күндік жоспар'],['week','Апталық жоспар'],['board','Тақта'],['plans','Дайын жоспарлар']]},learn:{v:[['quiz','Квиздер'],['mist','Қателер'],['notes','Жазбалар'],['timer','Таймер']]},grow:{v:[['wr','Апталық рейтинг'],['mr','Айлық рейтинг'],['ready','Дайындық'],['stats','Статистика'],['exam','ҰБТ мақсаты']]}};
+const SP={today:{v:[['today','Бүгін'],['rep','Куратор есебі']]},plan:{v:[['dp','Күндік жоспар'],['week','Апталық жоспар'],['board','Тақта'],['plans','Дайын жоспарлар']]},learn:{v:[['quiz','Квиздер'],['mist','Қателер'],['notes','Жазбалар'],['timer','Таймер']]},grow:{v:[['wr','Апталық рейтинг'],['mr','Айлық рейтинг'],['ready','Дайындық'],['stats','Статистика'],['exam','ҰБТ мақсаты']]}};
 const spaceOf=v=>v=='take'?'learn':Object.keys(SP).find(k=>SP[k].v.some(x=>x[0]==v))||null,lastIn={};
 function go(x){if(SP[x])x=lastIn[x]||SP[x].v[0][0];view=x;dpScroll=(x=='dp');const sp=spaceOf(x);if(sp)lastIn[sp]=x;render();scrollTo(0,0);const ap=$('#app');ap.classList.remove('vin');void ap.offsetWidth;ap.classList.add('vin');setTimeout(()=>ap.classList.remove('vin'),450)}
 function render(){
  ens();applyProfile();const sp=spaceOf(view),vs=sp?SP[sp].v:[],cur=view=='take'?'quiz':view;
  const sn=vs.length>1?`<nav class="sub" aria-label="Бөлімшелер">${vs.map(([k,l])=>`<button data-a="nav" data-x="${k}" aria-current="${k==cur}">${l}</button>`).join('')}</nav>`:'';
- $('#app').innerHTML=sn+{today:vToday,week:vWeek,board:vBoard,subs:vSubs,timer:vTimer,quiz:vQuiz,mist:vMist,exam:vExam,take:vTake,notes:vNotes,stats:vStats,plans:vPlans,prof:vProf,sett:vSett,ready:vReady,dp:vDay,wr:vWR,mr:vMR}[view]();
+ $('#app').innerHTML=sn+{today:vToday,week:vWeek,board:vBoard,subs:vSubs,timer:vTimer,quiz:vQuiz,mist:vMist,exam:vExam,take:vTake,notes:vNotes,stats:vStats,plans:vPlans,prof:vProf,sett:vSett,ready:vReady,dp:vDay,wr:vWR,mr:vMR,rep:vRep}[view]();
  $('#app').classList.toggle('hasSub',vs.length>1&&view!='take');
  $('#app').classList.toggle('nar',['prof','sett','exam','take','timer','wr','mr'].includes(view));
  document.querySelectorAll('.wrap').forEach(w=>w.classList.toggle('wide',view=='week'));
@@ -672,6 +682,16 @@ function extra(a,id,x){
  case 'n2t':{const v=$('#n-t').value.trim().split('\n');if(!v[0])return true;S.tasks.push({id:'t'+Date.now().toString(36),title:v[0].slice(0,120),note:v.slice(1).join('\n').trim(),subj:S.subs[0]?S.subs[0].id:'',date:today(),time:'',prio:2,status:'todo',doneAt:null,files:[]});$('#dn').close();R();toast('Тапсырмаға қосылды');return true}
  case 'plan':{const d=$('#pl-d-'+x).value||nmon();plD=d;const n=addPlan(x,d);view='week';wk=mon(d);render();toast(n+' тапсырма қосылды');return true}
  case 'unplan':S.tasks=S.tasks.filter(t=>t.plan!=x);R();return true;
+  case 'rpprev':repDate=addD(repDate||today(),-1);render();return true;
+  case 'rpnext':repDate=addD(repDate||today(),1);render();return true;
+  case 'rptoday':repDate=today();render();return true;
+  case 'rpm':repMode=x;render();return true;
+  case 'rpsave':repSave();return true;
+  case 'rpshare':repShare();return true;
+  case 'rpimg':repImg();return true;
+  case 'rpth':S.rept=x;save();render();return true;
+ case 'rpcopy':{const tx=repText(repDate||today(),repMode);if(!tx)return true;const ok=()=>toast('Көшірілді');
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(ok,()=>repFallback(tx,ok));else repFallback(tx,ok);return true}
  case 'snd':beep();return true;
  case 'theme':{const r=document.documentElement,d=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark';r.dataset.theme=d?'light':'dark';sv('kbo.theme',r.dataset.theme);return true}
  case 'tmgo':if(tm.run){tm.run=false;tm.left=Math.max(0,Math.ceil((tm.end-Date.now())/1000))}else{tm.end=Date.now()+tm.left*1000;tm.run=true}render();return true;
@@ -784,6 +804,104 @@ function vPlans(){
  <div class="acts"><button class="btn" data-a="plan" data-x="${k}">${c.length?(dn?'Қайта қосу (орындалғандар өшеді)':'Қайта қосу'):'Жоспарға қосу'}</button>${c.length?`<button class="btn ghost" data-a="unplan" data-x="${k}" style="color:var(--late)">Жоспарды жою</button>`:''}</div></div>`}).join('')}`;
 }
 
+/* ---------- curator report ---------- */
+let repDate=null,repMode='am';
+const REP_NAME='Заңғар Мұхтарұлының';
+const repD=s=>{const[y,m,d]=s.split('-');return d+'.'+m+'.'+y.slice(2)};
+function repFallback(tx,ok){const a=document.createElement('textarea');a.value=tx;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('Көшіру мүмкін болмады')}a.remove()}
+function repGroup(list,n0){let n=n0||0;const by={},ord=[];
+ list.forEach(t=>{const sb=sub(t.subj);if(!by[sb.name]){by[sb.name]=[];ord.push(sb.name)}by[sb.name].push(t)});
+ return ord.map(k=>k+'\n'+by[k].map(t=>(/^\d+\.\s/.test(t.title)?'':'- ')+t.title).join('\n')).join('\n\n')}
+function repText(D,mode){
+ const all=S.tasks.filter(t=>t.date==D);if(!all.length)return '';
+ const nm=(S.repn||REP_NAME),head='Бүгінгі '+repD(D)+', '+nm;
+ if(mode=='am')return head+' жоспары!\n\n'+repGroup(all);
+ const dn=all.filter(t=>t.status=='done'),nd=all.filter(t=>t.status!='done');
+ let o=head+' жоспарының орындалуы!\n\nОрындалды: '+dn.length+'/'+all.length;
+ if(dn.length)o+='\n\n'+repGroup(dn);
+ if(nd.length)o+='\n\nОрындалмады: '+nd.length+'\n\n'+repGroup(nd);else o+='\n\nБарлық жоспар орындалды.';
+ return o}
+const REP_WD=['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
+const REP_TH={dark:{bg:'#18181B',ink:'#F4F4F5',mu:'rgba(244,244,245,.56)',ln:'rgba(244,244,245,.14)',dim:'rgba(244,244,245,.24)'},light:{bg:'#F3F3F2',ink:'#111113',mu:'rgba(17,17,19,.52)',ln:'rgba(17,17,19,.12)',dim:'rgba(17,17,19,.2)'}};
+function repWrap(ctx,text,maxW){const w=text.split(' '),out=[];let l='';w.forEach(x=>{const t=l?l+' '+x:x;if(ctx.measureText(t).width>maxW&&l){out.push(l);l=x}else l=t});if(l)out.push(l);return out}
+function repRR(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function repPaint(ctx,dry,H){
+ const D=repDate||today(),pm=repMode=='pm',th=REP_TH[S.rept||'dark'],W=1080,M=88,F='Roboto,"Segoe UI",system-ui,sans-serif';
+ const all=S.tasks.filter(t=>t.date==D),done=all.filter(t=>t.status=='done').length,p=all.length?done/all.length:0,nm=S.repn||REP_NAME,d=dt(D);
+ const T=(txt,x,y,font,col,al)=>{if(dry)return;ctx.font=font;ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y)};
+ if(!dry){ctx.fillStyle=th.bg;ctx.fillRect(0,0,W,H)}
+ let y=M;
+ /* top row */
+ if(!dry){repRR(ctx,M,y,34,34,10);ctx.fillStyle=th.ink;ctx.fill();ctx.beginPath();ctx.arc(M+17,y+10,4,0,7);ctx.fillStyle=th.bg;ctx.fill();repRR(ctx,M+6,y+17,10,10,2);ctx.fill();repRR(ctx,M+18,y+17,10,10,2);ctx.fill()}
+ T('kbo.kz',M+50,y+27,'600 30px '+F,th.ink);
+ T(pm?'Кешкі есеп':'Таңертеңгі жоспар',W-M,y+27,'400 28px '+F,th.mu,'right');
+ y+=34+86;
+ /* date numeral: outline, filled from the bottom as tasks get done */
+ const num=String(d.getDate()),NS=300,capH=Math.round(NS*0.711),base=y+capH;
+ ctx.font='400 '+NS+'px '+F;const nw=ctx.measureText(num).width;
+ if(!dry){ctx.font='400 '+NS+'px '+F;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=th.ink;ctx.strokeText(num,M,base);
+  if(p>0){ctx.save();ctx.beginPath();ctx.rect(0,base-capH*p-2,W,capH*p+40);ctx.clip();ctx.fillStyle=th.ink;ctx.fillText(num,M,base);ctx.restore()}}
+ const wd=REP_WD[d.getDay()];
+ T(wd.charAt(0).toUpperCase()+wd.slice(1),M+nw+46,base-62,'600 48px '+F,th.ink);
+ T(MON[d.getMonth()]+' '+d.getFullYear(),M+nw+46,base,'400 38px '+F,th.mu);
+ y=base+70;
+ /* title */
+ ctx.font='500 42px '+F;
+ const title=repWrap(ctx,nm+(pm?' жоспарының орындалуы':' жоспары'),W-2*M);
+ title.forEach((l,i)=>T(l,M,y+42+i*56,'500 42px '+F,th.ink));
+ y+=title.length*56+30;
+ /* count + segments */
+ const big=pm?done+'/'+all.length:String(all.length);
+ ctx.font='600 64px '+F;const bw=ctx.measureText(big).width;
+ T(big,M,y+54,'600 64px '+F,th.ink);
+ T(pm?'орындалды':'тапсырма',M+bw+16,y+54,'400 32px '+F,th.mu);
+ y+=54+34;
+ const N=all.length,gap=N>24?4:8,sw=(W-2*M-(N-1)*gap)/Math.max(N,1);
+ if(!dry)for(let i=0;i<N;i++){repRR(ctx,M+i*(sw+gap),y,sw,10,5);ctx.fillStyle=(pm&&i<done)?th.ink:th.dim;ctx.fill()}
+ y+=10+56;
+ if(!dry){ctx.fillStyle=th.ln;ctx.fillRect(M,y,W-2*M,2)}
+ y+=54;
+ /* tasks by subject */
+ const by={},ord=[];all.forEach(t=>{const sb=sub(t.subj);if(!by[sb.name]){by[sb.name]={c:sb.color,l:[]};ord.push(sb.name)}by[sb.name].l.push(t)});
+ ord.forEach(k=>{
+  if(!dry){ctx.beginPath();ctx.arc(M+9,y+19,8,0,7);ctx.fillStyle=by[k].c;ctx.fill()}
+  T(k,M+34,y+30,'600 30px '+F,th.mu);y+=58;
+  by[k].l.forEach(t=>{ctx.font='400 35px '+F;const ls=repWrap(ctx,t.title,W-2*M-54),ok=pm&&t.status=='done',col=pm&&!ok?th.mu:th.ink,cy=y+16;
+   if(!dry){ctx.beginPath();ctx.arc(M+14,cy,13,0,7);
+    if(ok){ctx.fillStyle=th.ink;ctx.fill();ctx.beginPath();ctx.moveTo(M+8,cy+1);ctx.lineTo(M+12.5,cy+6);ctx.lineTo(M+21,cy-5);ctx.lineWidth=3.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=th.bg;ctx.stroke()}
+    else{ctx.lineWidth=2.5;ctx.strokeStyle=pm?th.dim:th.mu;ctx.stroke()}}
+   ls.forEach((l,i)=>T(l,M+54,y+30+i*48,'400 35px '+F,col));
+   y+=ls.length*48+16});
+  y+=26});
+ const Hh=Math.max(1350,y+40+M+30);
+ if(!dry){const fy=Hh-M;ctx.fillStyle=th.ln;ctx.fillRect(M,fy-52,W-2*M,2);T('kbo.kz',M,fy,'400 26px '+F,th.mu);T(repD(D),W-M,fy,'400 26px '+F,th.mu,'right')}
+ return Hh}
+async function repDraw(){
+ try{await Promise.all([400,500,600,700].map(w=>document.fonts.load(w+' 40px Roboto','ӘәҒғҚқҢңӨөҰұҮүҺһІі0123456789')))}catch(e){}
+ const c=$('#rp-c');if(!c||!S)return;
+ const H=repPaint(document.createElement('canvas').getContext('2d'),true);
+ c.width=1080;c.height=H;repPaint(c.getContext('2d'),false,H)}
+const repBlob=()=>new Promise(r=>{const c=$('#rp-c');c?c.toBlob(r,'image/png'):r(null)});
+const repName=()=>'kbo-'+(repDate||today())+(repMode=='pm'?'-esep':'-zhospar')+'.png';
+async function repSave(){const b=await repBlob();if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=repName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Фото сақталды')}
+async function repShare(){const b=await repBlob();if(!b)return;const f=new File([b],repName(),{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else repSave()}
+async function repImg(){const b=await repBlob();if(!b)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Фото көшірілді')}catch(e){toast('Көшіру мүмкін болмады: «Фото сақтау» түймесін бас')}}
+function vRep(){
+ if(!repDate)repDate=today();const D=repDate,t0=today(),has=S.tasks.some(t=>t.date==D),nm=S.repn||REP_NAME,th=S.rept||'dark';
+ const dn=S.tasks.filter(t=>t.date==D&&t.status=='done').length,tot=S.tasks.filter(t=>t.date==D).length;
+ const canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}));
+ if(has)setTimeout(repDraw,0);
+ return `<h1>Куратор есебі</h1>
+ <div class="dph"><button class="btn ghost sm" data-a="rpprev" aria-label="Алдыңғы күн">←</button><div class="dt">${D==t0?'Бүгін · ':''}${fmt(D)}</div><button class="btn ghost sm" data-a="rpnext" aria-label="Келесі күн">→</button>${D!=t0?'<button class="btn ghost sm" data-a="rptoday">Бүгін</button>':''}</div>
+ <div class="rpm"><button class="btn ${repMode=='am'?'':'ghost'}" data-a="rpm" data-x="am">Таңертеңгі жоспар</button><button class="btn ${repMode=='pm'?'':'ghost'}" data-a="rpm" data-x="pm">Кешкі есеп</button><span style="flex:1"></span><button class="btn sm ${th=='dark'?'':'ghost'}" data-a="rpth" data-x="dark">Қара</button><button class="btn sm ${th=='light'?'':'ghost'}" data-a="rpth" data-x="light">Ақ</button></div>
+ ${has?`<canvas id="rp-c" class="rpcv" aria-label="Куратор есебінің фотосы"></canvas>
+ <div class="acts"><button class="btn" data-a="rpsave">Фото сақтау</button>${canShare?'<button class="btn" data-a="rpshare">Кураторға жіберу</button>':''}<button class="btn ghost" data-a="rpimg">Фото көшіру</button><button class="btn ghost" data-a="rpcopy">Мәтінді көшіру</button></div>
+ ${repMode=='pm'?`<div class="mute" style="margin-top:8px">Орындалған: ${dn}/${tot}. Тапсырманы «Дайын» деп белгілесең, фотоға автоматты түседі.</div>`:''}`
+ :`<div class="empty" style="margin-top:14px">Бұл күнге тапсырма жоқ. Жоспарға тапсырма қос, сонда фото өзі шығады.</div>`}
+ <div class="rpn"><label for="rp-n">Есептегі атың (ілік септігінде)</label><input id="rp-n" maxlength="60" value="${esc(nm)}"></div>`}
+document.addEventListener('change',e=>{if(!S||e.target.id!='rp-n')return;S.repn=e.target.value.trim()||REP_NAME;save();render()});
+
 /* ---------- profile ---------- */
 const pname=()=>(S.profile&&S.profile.name)||SES.name||SES.u;
 const ini=n=>n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
@@ -889,7 +1007,7 @@ function parseQuick(txt){
  return{title:toks.join(' ').trim()||(best?best.name:'Тапсырма'),date:date||T0,dateSet:!!date,time,subj,subjName:best?best.name:'',st:du?st:'',du}}
 function quickAdd(p){const nt={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),status:'todo',doneAt:null,title:p.title,subj:p.subj,date:p.date,time:p.time||'23:59',prio:2,note:'',files:[]};if(p.st){nt.st=p.st;nt.du=p.du;nt.sd=p.date}S.tasks.push(nt);
  save();$('#dki').value='';dkRender();toast('Қосылды: '+rel(p.date)+', '+(p.time||'23:59'));render()}
-const NAVS=[['today','Бүгін'],['dp','Күндік жоспар'],['week','Апталық жоспар'],['board','Тапсырма тақтасы'],['plans','Дайын жоспарлар'],['quiz','Квиздер'],['mist','Қателер дәптері'],['notes','Жазбалар'],['timer','Таймер'],['wr','Апталық рейтинг'],['mr','Айлық рейтинг'],['ready','Дайындық'],['stats','Статистика'],['exam','ҰБТ мақсаты'],['prof','Профильді өңдеу'],['sett','Баптаулар']];
+const NAVS=[['today','Бүгін'],['rep','Куратор есебі'],['dp','Күндік жоспар'],['week','Апталық жоспар'],['board','Тапсырма тақтасы'],['plans','Дайын жоспарлар'],['quiz','Квиздер'],['mist','Қателер дәптері'],['notes','Жазбалар'],['timer','Таймер'],['wr','Апталық рейтинг'],['mr','Айлық рейтинг'],['ready','Дайындық'],['stats','Статистика'],['exam','ҰБТ мақсаты'],['prof','Профильді өңдеу'],['sett','Баптаулар']];
 let dsel=0,dit=[];
 const chips=p=>`<span class="ch2 ${p.dateSet?'set':'m'}">${rel(p.date)}</span><span class="ch2 ${p.time||p.st?'set':'m'}">${p.st?p.st+'–'+dpH(dpM(p.st)+p.du):(p.time||'23:59')}</span><span class="ch2 ${p.subj?'set':'m'}">${p.subj?esc(p.subjName):'Пәнсіз'}</span>`;
 function dkRender(){const v=$('#dki').value.trim(),box=$('#dks');if(!v){box.hidden=true;dit=[];return}
@@ -981,7 +1099,7 @@ document.addEventListener('drop',e=>{
 });
 document.addEventListener('dragend',()=>document.querySelectorAll('.dz').forEach(x=>x.classList.remove('dz')));
 $('#f-h').innerHTML='<option value="">Сағат</option>'+[...Array(24).keys()].map(h=>`<option>${String(h).padStart(2,'0')}</option>`).join('');$('#f-m').innerHTML=[...Array(60).keys()].map(m=>`<option>${String(m).padStart(2,'0')}</option>`).join('');
-const tick=()=>{if(user&&!['subs','timer','take','exam','notes','plans','prof','sett','dp'].includes(view)&&!document.querySelector('dialog[open]'))render()};setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+const tick=()=>{if(user&&!['subs','timer','take','exam','notes','plans','prof','sett','dp','rep'].includes(view)&&!document.querySelector('dialog[open]'))render()};setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 
 /* ---------- v10: document editor ---------- */
 let nm='doc',dcId=null,dcQ='',dcAsk='',lr=null,ast,wrw=null,mrk=null;
