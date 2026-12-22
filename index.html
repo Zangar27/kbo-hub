@@ -210,6 +210,7 @@ dialog[open]{animation:pop .18s ease}dialog[open]::backdrop{animation:fade .18s 
 .blk .bx{position:absolute;right:4px;top:3px;display:none;gap:3px}.blk:hover .bx,.blk:focus-within .bx{display:flex}
 .bx button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:12px;padding:0;color:var(--ink)}
 .blk .rz{position:absolute;left:0;right:0;bottom:0;height:10px;cursor:ns-resize;touch-action:none}.rz::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:3px;background:var(--c);opacity:.6}
+.blk.mini{padding-top:0;padding-bottom:0}.blk.mini b{line-height:20px}.blk b em{font-style:normal;font-weight:800;margin-right:4px;font-variant-numeric:tabular-nums}.blk.mini .rz{height:5px}.blk.mini .rz::after{display:none}.blk.mini .bx{top:0}.blk.mini .bx button{height:20px}
 .blk.done{opacity:.55}.blk.done b{text-decoration:line-through}
 .now{position:absolute;left:-60px;right:0;height:0;border-top:2px solid var(--gold);z-index:3;pointer-events:none}.now i{position:absolute;left:46px;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 25%,transparent)}
 .dpl{position:sticky;top:78px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px;max-height:calc(100vh - 220px);overflow:auto}
@@ -296,6 +297,8 @@ html,body{max-width:100%;overflow-x:hidden}
 a.btn{text-decoration:none;display:inline-block}
 
 .rpcv{display:block;width:100%;max-width:420px;height:auto;margin-top:16px;border-radius:14px;border:1px solid var(--line)}
+.tlw{height:calc(100vh - 290px);height:calc(100dvh - 290px);min-height:420px;overflow-y:auto;overscroll-behavior:contain}
+.dpnv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.dpnv button{min-height:56px;padding:8px;font:inherit;font-weight:800;font-size:15px;color:inherit;background:var(--card);border:2px solid var(--gold);border-bottom-width:5px;border-radius:14px;cursor:pointer}.dpnv small{display:block;font-weight:500;font-size:12px;color:var(--mute)}.dpnv button:hover{background:color-mix(in srgb,var(--gold) 14%,var(--card))}.dpnv button:active{border-bottom-width:2px;transform:translateY(3px)}.tlc{min-width:0}
 </style>
 </head>
 <body>
@@ -499,12 +502,13 @@ function go(x){if(SP[x])x=lastIn[x]||SP[x].v[0][0];view=x;dpScroll=(x=='dp');con
 function render(){
  ens();applyProfile();const sp=spaceOf(view),vs=sp?SP[sp].v:[],cur=view=='take'?'quiz':view;
  const sn=vs.length>1?`<nav class="sub" aria-label="Бөлімшелер">${vs.map(([k,l])=>`<button data-a="nav" data-x="${k}" aria-current="${k==cur}">${l}</button>`).join('')}</nav>`:'';
+ const ow=$('.tlw'),oy=ow?ow.scrollTop:null;
  $('#app').innerHTML=sn+{today:vToday,week:vWeek,board:vBoard,subs:vSubs,timer:vTimer,quiz:vQuiz,mist:vMist,exam:vExam,take:vTake,notes:vNotes,stats:vStats,plans:vPlans,prof:vProf,sett:vSett,ready:vReady,dp:vDay,wr:vWR,mr:vMR,rep:vRep}[view]();
  $('#app').classList.toggle('hasSub',vs.length>1&&view!='take');
  $('#app').classList.toggle('nar',['prof','sett','exam','take','timer','wr','mr'].includes(view));
  document.querySelectorAll('.wrap').forEach(w=>w.classList.toggle('wide',view=='week'));
  document.querySelectorAll('.tb').forEach(b=>b.setAttribute('aria-current',b.dataset.x==sp));
- if(view=='dp'&&dpScroll){dpScroll=false;requestAnimationFrame(()=>{const n=$('#dpnow');if(n)scrollTo({top:n.getBoundingClientRect().top+scrollY-220})})}
+ if(view=='dp'){const w=$('.tlw');if(dpScroll||oy==null){dpScroll=false;w.scrollTop=(dpDate==today()?Math.max(0,nowMin()/60-2):DPA)*HP}else w.scrollTop=oy}
 }
 const menu=()=>{};
 
@@ -940,33 +944,33 @@ document.getElementById('dlg').addEventListener('cancel',()=>{fdel(dNew);dNew=[]
 document.addEventListener('keydown',e=>{if(e.key=='Escape')wmClose();if(e.key=='Enter'&&e.target.classList&&e.target.classList.contains('who'))e.target.click()});
 
 /* ---------- v7: daily plan ---------- */
-const DP0=6,DP1=24,HP=56,BRK=[[780,840]];
+const DP0=0,DP1=24,DPA=6,HP=96,BRK=[[780,840]];
 let dpDate=null,dpTab='due',dpScroll=false,dpd=null,dpMoved=false;
 const dpH=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),dpM=s=>{const a=s.split(':');return +a[0]*60+ +a[1]},nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const dpDur=t=>t.du||[0,30,45,60][t.prio]||45,dpSd=t=>t.sd||t.date,dpBlocks=D=>S.tasks.filter(t=>t.st&&dpSd(t)==D).sort((a,b)=>dpM(a.st)-dpM(b.st));
-function dpLayout(bl){const cols=[],res=[];bl.forEach(t=>{const s=dpM(t.st),e=s+dpDur(t);let c=cols.findIndex(x=>x<=s);if(c<0){c=cols.length;cols.push(e)}else cols[c]=e;res.push({t,s,e,c})});
- res.forEach(r=>{r.n=1+Math.max(...res.filter(o=>o.s<r.e&&o.e>r.s).map(o=>o.c))});return res}
+function dpLayout(bl){const cols=[],res=[];bl.forEach(t=>{const s=dpM(t.st),e=s+dpDur(t),v=s+Math.max(dpDur(t),22/HP*60);let c=cols.findIndex(x=>x<=s);if(c<0){c=cols.length;cols.push(v)}else cols[c]=v;res.push({t,s,e,v,c})});
+ res.forEach(r=>{r.n=1+Math.max(...res.filter(o=>o.s<r.v&&o.v>r.s).map(o=>o.c))});return res}
 function dpFree(D,s,e,skip){return dpBlocks(D).every(b=>{if(b.id==skip)return true;const bs=dpM(b.st),be=bs+dpDur(b);return e<=bs||s>=be})&&BRK.every(([a,c])=>e<=a||s>=c)}
-function dpNext(D,d,skip){const f=D==today()?Math.max(DP0*60,Math.ceil(nowMin()/15)*15):9*60;for(let s=f;s+d<=23*60;s+=5)if(dpFree(D,s,s+d,skip))return s;return -1}
+function dpNext(D,d,skip){const f=D==today()?Math.max(DPA*60,Math.ceil(nowMin()/15)*15):9*60;for(let s=f;s+d<=23*60;s+=5)if(dpFree(D,s,s+d,skip))return s;return -1}
 function dpPlace(t,D,s){t.sd=D;t.st=dpH(s);t.du=dpDur(t)}
 function dpAuto(){const D=dpDate,t0=today(),g=t=>t.date==D&&t.time&&t.time<'23:59'?0:1;if(D<t0)return toast('Өткен күнді жоспарлауға болмайды');
  const c=S.tasks.filter(t=>t.status!='done'&&(!t.st||dpSd(t)<t0)&&(t.date==D||(D==t0&&t.date<t0))).sort((a,b)=>g(a)-g(b)||a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99')||b.prio-a.prio);
- if(!c.length)return toast('Орналастыратын тапсырма жоқ');let cur=D==t0?Math.max(DP0*60,Math.ceil(nowMin()/15)*15):9*60,ok=0;
+ if(!c.length)return toast('Орналастыратын тапсырма жоқ');let cur=D==t0?Math.max(DPA*60,Math.ceil(nowMin()/15)*15):9*60,ok=0;
  c.forEach(t=>{const d=dpDur(t);let s=-1;for(let m=cur;m+d<=23*60;m+=5)if(dpFree(D,m,m+d,t.id)){s=m;break}if(s<0)return;dpPlace(t,D,s);cur=s+d+10;ok++});
  save();render();toast(ok?'Автожоспар: '+ok+' тапсырма орналасты'+(c.length>ok?', '+(c.length-ok)+' сыймады':''):'Бос орын жоқ')}
 function vDay(){
  if(!dpDate)dpDate=today();const D=dpDate,t0=today(),bl=dpBlocks(D),lay=dpLayout(bl),top=m=>(m-DP0*60)/60*HP,stale=t=>t.st&&dpSd(t)<t0&&t.status!='done';
  const un=S.tasks.filter(t=>t.status!='done'&&(!t.st||stale(t))&&(dpTab=='due'?(t.date==D||(D==t0&&t.date<t0)):(t.date>D&&t.date<=addD(D,14)))).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
  const pl=bl.reduce((a,t)=>a+dpDur(t),0),dn=bl.filter(t=>t.status=='done').length,wd=['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі'][dt(D).getDay()];
- let free=0;if(D>=t0)for(let m=D==t0?Math.max(DP0*60,nowMin()):9*60;m<23*60;m++)if(dpFree(D,m,m+1))free++;
+ let free=0;if(D>=t0)for(let m=D==t0?Math.max(DPA*60,nowMin()):9*60;m<23*60;m++)if(dpFree(D,m,m+1))free++;
  const hrs=[];for(let h=DP0;h<=DP1;h++)hrs.push(h);
- const blk=r=>{const t=r.t,s=sub(t.subj),h=Math.max(22,(r.e-r.s)/60*HP);return `<div class="blk ${t.status=='done'?'done':''}" data-id="${t.id}" style="top:${top(r.s)}px;height:${h}px;left:calc(${r.c/r.n*100}% + 2px);width:calc(${100/r.n}% - 4px);--c:${s.color}"><span class="gr" aria-hidden="true"></span><div class="bt" data-a="edit" data-id="${t.id}" tabindex="0"><b>${esc(t.title)}</b>${h>=40?`<span>${dpH(r.s)}–${dpH(r.e)} · ${esc(s.name)}</span>`:''}</div><div class="bx"><button data-a="chk" data-id="${t.id}" aria-label="Дайын">✓</button><button data-a="focus" data-id="${t.id}" aria-label="Фокус">▶</button><button data-a="dpun" data-id="${t.id}" aria-label="Кестеден алу">×</button></div><span class="rz" aria-hidden="true"></span></div>`};
+ const blk=r=>{const t=r.t,s=sub(t.subj),h=Math.max(22,(r.e-r.s)/60*HP);return `<div class="blk ${h<40?'mini':''} ${t.status=='done'?'done':''}" title="${dpH(r.s)}–${dpH(r.e)} · ${esc(t.title)}" data-id="${t.id}" style="top:${top(r.s)}px;height:${h}px;left:calc(${r.c/r.n*100}% + 2px);width:calc(${100/r.n}% - 4px);--c:${s.color}"><span class="gr" aria-hidden="true"></span><div class="bt" data-a="edit" data-id="${t.id}" tabindex="0">${h<40?`<b><em>${dpH(r.s)}–${dpH(r.e)}</em> ${esc(t.title)}</b>`:`<b>${esc(t.title)}</b><span>${dpH(r.s)}–${dpH(r.e)} · ${esc(s.name)}</span>`}</div><div class="bx"><button data-a="chk" data-id="${t.id}" aria-label="Дайын">✓</button><button data-a="focus" data-id="${t.id}" aria-label="Фокус">▶</button><button data-a="dpun" data-id="${t.id}" aria-label="Кестеден алу">×</button></div><span class="rz" aria-hidden="true"></span></div>`};
  const row=t=>{const s=sub(t.subj);return `<div class="dpr" draggable="true" data-id="${t.id}"><i class="dot" style="--c:${s.color}"></i><div style="flex:1;min-width:0"><div class="t">${esc(t.title)}</div><div class="mute">${esc(s.name)} · ${rel(t.date)}${t.time?', '+t.time:''} · ${dpDur(t)} мин${stale(t)?' · өткен блок':''}</div></div><button class="btn ghost sm" data-a="dpfit" data-id="${t.id}">Қою</button></div>`};
  const nm=D==t0?Math.min(DP1*60,Math.max(DP0*60,nowMin())):DP0*60;
  return `<h1>Күндік жоспар</h1><div class="dph"><button class="btn ghost sm" data-a="dpprev" aria-label="Алдыңғы күн">←</button><div class="dt">${rel(D)!=fmt(D)?rel(D)+' · ':''}${fmt(D)}, ${wd}</div><button class="btn ghost sm" data-a="dpnext" aria-label="Келесі күн">→</button>${D!=t0?'<button class="btn ghost sm" data-a="dptoday">Бүгін</button>':''}<span style="flex:1"></span><button class="btn" data-a="dpauto">Автожоспар</button><button class="btn ghost" data-a="dpclr" ${bl.length?'':'disabled'}>Тазалау</button></div>
  <div class="sum dps"><div><span>Жоспарланған</span><b class="dg">${Math.floor(pl/60)}<small> с </small>${pl%60}<small> м</small></b></div><div><span>Блоктар</span><b class="dg">${dn}/${bl.length}</b></div><div><span>Бос уақыт</span><b class="dg">${D>=t0?Math.floor(free/60)+'<small> с </small>'+free%60+'<small> м</small>':'–'}</b></div></div>
- <div class="dpg"><div class="tlw"><div class="tl" id="tl" style="height:${(DP1-DP0)*HP}px">${hrs.map(h=>`<div class="hr" style="top:${(h-DP0)*HP}px"><span>${h==24?'':String(h).padStart(2,'0')+':00'}</span></div>`).join('')}
- ${BRK.map(([a,c])=>`<div class="brk" style="top:${top(a)}px;height:${(c-a)/60*HP}px">Үзіліс</div>`).join('')}${lay.map(blk).join('')}${D==t0?`<div class="now" id="dpnow" style="top:${top(nm)}px"><i></i></div>`:''}</div></div>
+ <div class="dpg"><div class="tlc"><div class="dpnv"><button data-a="dpprev">‹ Алдыңғы күн<small>${fmt(addD(D,-1))}</small></button><button data-a="dpnext">Келесі күн ›<small>${fmt(addD(D,1))}</small></button></div><div class="tlw"><div class="tl" id="tl" style="height:${(DP1-DP0)*HP}px">${hrs.map(h=>`<div class="hr" style="top:${(h-DP0)*HP}px"><span>${h==24?'':String(h).padStart(2,'0')+':00'}</span></div>`).join('')}
+ ${BRK.map(([a,c])=>`<div class="brk" style="top:${top(a)}px;height:${(c-a)/60*HP}px">Үзіліс</div>`).join('')}${lay.map(blk).join('')}${D==t0?`<div class="now" id="dpnow" style="top:${top(nm)}px"><i></i></div>`:''}</div></div></div>
  <aside class="dpl"><div class="seg" role="group" aria-label="Тізім"><button data-a="dptab" data-x="due" aria-current="${dpTab=='due'}">Осы күнге</button><button data-a="dptab" data-x="up" aria-current="${dpTab=='up'}">Алдағы</button></div>
  <div class="mute" style="margin:10px 0 2px">Кестеге сүйреңіз немесе «Қою» басыңыз</div>${un.map(row).join('')||'<div class="empty" style="margin-top:10px">Бәрі орналасты</div>'}</aside></div>`}
 document.addEventListener('click',e=>{if(dpMoved){e.stopPropagation();e.preventDefault();dpMoved=false}},true);
