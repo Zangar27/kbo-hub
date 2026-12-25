@@ -299,6 +299,19 @@ a.btn{text-decoration:none;display:inline-block}
 .rpcv{display:block;width:100%;max-width:420px;height:auto;margin-top:16px;border-radius:14px;border:1px solid var(--line)}
 .tlw{height:calc(100vh - 290px);height:calc(100dvh - 290px);min-height:420px;overflow-y:auto;overscroll-behavior:contain}
 .dpnv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.dpnv button{min-height:56px;padding:8px;font:inherit;font-weight:800;font-size:15px;color:inherit;background:var(--card);border:2px solid var(--gold);border-bottom-width:5px;border-radius:14px;cursor:pointer}.dpnv small{display:block;font-weight:500;font-size:12px;color:var(--mute)}.dpnv button:hover{background:color-mix(in srgb,var(--gold) 14%,var(--card))}.dpnv button:active{border-bottom-width:2px;transform:translateY(3px)}.tlc{min-width:0}
+/* концентрация */
+.ksw{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.ksw i{position:relative;width:34px;height:20px;border-radius:20px;background:var(--line);transition:background .2s}
+.ksw i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.ksw[aria-checked=true] i{background:var(--or)}.ksw[aria-checked=true] i::after{transform:translateX(14px)}
+.week.kon .col .card{background:color-mix(in srgb,var(--c) 85%,#000);border-color:var(--c);color:#fff}
+.week.kon .col .card::before{display:none}
+.week.kon .card :is(.t,.meta,.meta span,.tm){color:#fff}
+.week.kon .card .dot{background:#fff}
+.week.kon .card .chk{border-color:#fff;color:#fff;background:transparent}
+.week.kon .card.done .chk{background:rgba(255,255,255,.3)}
+.week.kon .card.done{opacity:.5}
+.week.kon .card.ov{outline:2px dashed var(--late);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -478,7 +491,7 @@ function vWeek(){
   const dn=ts.filter(t=>t.status=='done').length,pc=ts.length?Math.round(dn/ts.length*100):0;
   cols+=`<div class="col ${d==t0?'today':''} ${i>4?'we':''}" data-date="${d}"><div class="ch"><div><div class="dn">${DL[i]}</div><div class="mute">${fmt(d)}${d==t0?', бүгін':''}</div></div><div class="cnt">${dn}/${ts.length}</div></div>
   <div class="pb"><b style="width:${pc}%"></b></div>${ts.map(t=>card(t,'w')).join('')}<button class="addb" data-a="add" data-x="${d}">+ Тапсырма қосу</button></div>`}
- return `<h1>Апталық жоспар</h1>${nav('wk',wk,addD(wk,6))}${tiles(all)}<div class="week">${cols}</div>`;
+ return `<h1>Апталық жоспар</h1>${nav('wk',wk,addD(wk,6))}${tiles(all)}<div class="bar2"><button class="ksw" data-a="konc" role="switch" aria-checked="${ld('kbo.konc',false)}"><i></i>Концентрация</button></div><div class="week ${ld('kbo.konc',false)?'kon':''}">${cols}</div>`;
 }
 function vHist(){
  const e=addD(hw,6),ts=S.tasks.filter(t=>t.date>=hw&&t.date<=e&&(!fs||t.subj==fs)).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
@@ -1076,6 +1089,7 @@ document.addEventListener('click',e=>{
  else if(a=='del'){fdel((editing.files||[]).map(f=>f.path).concat(dNew));S.tasks=S.tasks.filter(z=>z!==editing);$('#dlg').close();save();render()}
  else if(a=='chk'&&t){setStatus(t,t.status=='done'?'todo':'done');save();render()}
  else if(a=='mv'&&t){setStatus(t,ST[Math.max(0,Math.min(2,ST.indexOf(t.status)+(+x)))]);save();render()}
+ else if(a=='konc'){sv('kbo.konc',!ld('kbo.konc',false));render()}
  else if(a=='wk'){wk=x=='0'?mon(today()):addD(wk,+x);render()}
  else if(a=='hw'){hw=x=='0'?addD(mon(today()),-7):addD(hw,+x);render()}
  else if(a=='t2'){t2=x;render()}
