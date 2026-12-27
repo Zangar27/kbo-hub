@@ -362,6 +362,14 @@ html:has(dialog[open]){overflow:hidden}dialog,#dlg .tsb{overscroll-behavior:cont
 .tmc .tmu label{margin:0}.tmu input{width:100px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--raise)}
 .tmu button{padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--raise);font-weight:700}
 .tmu button[aria-pressed=true]{border-color:var(--or)}
+.more{display:flex;justify-content:space-between;width:100%;margin:8px 0 2px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:none;font-weight:700;font-size:13px}.more:hover{border-color:var(--or);color:var(--or)}
+#day{width:min(640px,calc(100vw - 24px));max-height:min(86vh,86dvh);padding:0;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(18px);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#dlg::backdrop,#day::backdrop{background:rgba(6,12,20,.4);backdrop-filter:blur(6px)}
+.dy{padding:20px 22px}.dy-top,.dy-r,.dy-f{display:flex;align-items:center;gap:10px}.dy-top{justify-content:space-between}.dy h2{margin:14px 0 2px;font-size:26px;color:var(--head)}
+.dy-n{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 10px;text-align:center}.dy-n b{display:block;font-size:26px;color:var(--head)}.dy-n span{font-size:12px;color:var(--mute)}.dy-n div+div{border-left:1px solid var(--line)}
+.dy-g{margin-top:18px;border-left:4px solid var(--c);padding-left:12px}.dy-g>div:first-child{display:flex;justify-content:space-between;font-weight:800;color:color-mix(in srgb,var(--c) 55%,var(--ink))}
+.dy-r{padding:9px 0;border-bottom:1px solid var(--line)}.dy-r .b{flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}.dy-r.done .b{opacity:.5;text-decoration:line-through}.dy-r small{display:block;color:var(--mute)}
+.dy-e{margin-top:10px}.dy-e span{display:block;color:var(--late);font-size:13px}#f-du{width:100%}.dy-f{margin-top:20px;flex-wrap:wrap}.dy-f .btn{flex:1}
 </style>
 </head>
 <body>
@@ -385,6 +393,7 @@ html:has(dialog[open]){overflow:hidden}dialog,#dlg .tsb{overscroll-behavior:cont
 <section><h3>Күні</h3><div id="p-date"></div><input id="f-date" type="hidden"></section>
 <section><h3>Дедлайн уақыты</h3><div class="pk" id="p-time"></div><div class="dhm"><select id="f-h" aria-label="Сағат"></select><b>:</b><select id="f-m" aria-label="Минут"></select></div></section>
 <section><h3>Маңыздылығы</h3><div class="pk pr" id="p-prio"></div><select id="f-prio" hidden><option value="1">Қарапайым</option><option value="2" selected>Орташа</option><option value="3">Маңызды</option></select></section>
+<section><h3><label for="f-du">Қанша уақыт кетеді?</label></h3><select id="f-du"></select></section>
 <section><h3>Жазба</h3><textarea id="f-note" rows="3" aria-label="Жазба" placeholder="Бет нөмірі, сілтеме, ескерту…"></textarea></section>
 </div>
 <footer><button class="btn ghost" id="del" data-a="del">Жою</button><button class="btn" data-a="save">Сақтау</button></footer>
@@ -499,7 +508,7 @@ function vToday(){
  <div class="acts"><button class="btn" data-a="focus" data-id="${nx.id}">Фокусты бастау</button><button class="btn ghost" data-a="chk" data-id="${nx.id}">Дайын</button><button class="btn ghost" data-a="edit" data-id="${nx.id}">Өзгерту</button></div></section>`
  :`<section class="nx"><div class="nxt">Бәрі таза</div><div class="mute" style="font-size:15px">Төмендегі жолаққа жаз, мысалы: «ертең матем 18:30 логарифм». Күнін, уақытын және пәнін өзі таниды.</div></section>`;
  const ovH=od.length?`<div class="ovb"><div><b>Кешіккен: ${od.length}</b><div class="mute">Күніне ең көбі 4 тапсырмамен келесі күндерге бөліп береміз</div></div><button class="btn" data-a="rsopen">Қайта жоспарлау</button></div><details class="ovd"><summary>Кешіккендерді көрсету</summary>${od.map(t=>card(t)).join('')}</details>`:'';
- return `<div class="hm"><div>${nxH}${ovH}<h2>Бүгінгі кезек${td.length?' · '+dn+'/'+td.length:''}</h2>${td.map(t=>card(t)).join('')||'<div class="empty">Бүгінге тапсырма жоқ</div>'}</div>
+ return `<div class="hm"><div>${nxH}${ovH}<h2>Бүгінгі кезек${td.length?' · '+dn+'/'+td.length:''}</h2>${td.length>dn?`<div class="mute">Қалғанына шамамен ${dur(estLeft(td))}</div>`:''}${td.map(t=>card(t)).join('')||'<div class="empty">Бүгінге тапсырма жоқ</div>'}</div>
  <aside class="side"><section class="skp"><div class="mute">${g}, ${esc($('#uname').textContent)}</div>${skySvg(td,dn,t0)}<button class="btn ghost sm" data-a="nav" data-x="dp" style="margin:4px 0 16px">Күнді жоспарлау</button></section>
  <section class="pn"><div class="rv"><div class="dg big3">${due}</div><div><b>қайталайтын қате</b><div class="mute">${due?'Қысқа қайталау қазір ең тиімді':'Бүгін бәрі қайталанды'}</div></div></div>${due?'<button class="btn ghost sm" data-a="gorev" style="margin-top:12px">Қайталауды бастау</button>':''}</section>
  <section class="pn"><div class="rv"><div class="dg big3">${st.streak}</div><div><b>күн қатарынан</b><div class="mute">Соңғы 7 күн</div></div></div><div class="mini" style="margin-top:12px">${w7.map(c=>`<i style="height:${Math.max(3,Math.round(c/mx*30))}px" title="${c}"></i>`).join('')}</div>${ex!=null?`<div class="mute" style="margin-top:10px">ҰБТ-ға ${Math.max(0,ex)} күн қалды</div>`:''}</section>
@@ -542,7 +551,7 @@ function vWeek(){
  const t0=today(),all=[];let cols='';
  for(let i=0;i<7;i++){const d=addD(wk,i),ts=S.tasks.filter(t=>t.date==d&&(!wf||t.subj==wf)).sort(wsort);all.push(...ts);
   const dn=ts.filter(t=>t.status=='done').length,pc=ts.length?Math.round(dn/ts.length*100):0;
-  cols+=`<div class="col ${d==t0?'today':''} ${i>4?'we':''}" data-date="${d}"><div class="ch"><div><div class="dn">${DL[i]}</div><div class="mute">${fmt(d)}${d==t0?', бүгін':''}</div></div><div class="cnt">${dn}/${ts.length}</div></div>
+  cols+=`<div class="col ${d==t0?'today':''} ${i>4?'we':''}" data-date="${d}"><div class="ch"><div><div class="dn">${DL[i]}</div><div class="mute">${fmt(d)}${d==t0?', бүгін':''}</div></div><div class="cnt">${dn}/${ts.length}</div></div><button class="more" data-day="${d}">Толығырақ <span aria-hidden="true">→</span></button>
   <div class="pb"><b style="width:${pc}%"></b></div>${ts.map(t=>card(t,'w')).join('')}<button class="addb" data-a="add" data-x="${d}">+ Тапсырма қосу</button></div>`}
  return `<h1>Апталық жоспар</h1>${nav('wk',wk,addD(wk,6))}${wfBar()}${tiles(all)}<div class="bar2"><button class="ksw" data-a="konc" role="switch" aria-checked="${ld('kbo.konc',false)}"><i></i>Концентрация</button></div><div class="week ${ld('kbo.konc',false)?'kon':''}">${cols}</div>`;
 }
@@ -559,13 +568,13 @@ function vBoard(){
 }
 function vSubs(){
  return `<h1>Пәндер</h1><div style="max-width:560px;margin-top:14px"><p class="mute">Үш сызықтан ұстап сүйреңіз. Жоғарыда тұрған пәннің тапсырмасы апталық жоспарда бірінші шығады.</p>
- ${S.subs.map(s=>`<div class="srow sr" data-sid="${s.id}"><button class="hnd" aria-label="${esc(s.name)}: ретін өзгерту (сүйреңіз немесе ↑ ↓)"><i></i><i></i><i></i></button><i class="dot" style="--c:${s.color}"></i><span style="flex:1">${esc(s.name)}</span><button class="btn ghost sm" data-a="delsub" data-id="${s.id}" aria-label="${esc(s.name)} пәнін жою">Жою</button></div>`).join('')||'<div class="mute">Пән жоқ</div>'}
+ ${S.subs.map(s=>`<div class="srow sr" data-sid="${s.id}"><button class="hnd" aria-label="${esc(s.name)}: ретін өзгерту (сүйреңіз немесе ↑ ↓)"><i></i><i></i><i></i></button><input type="color" value="${s.color}" data-sc="${s.id}" aria-label="${esc(s.name)}: түсі"><input value="${esc(s.name).replace(/"/g,'&quot;')}" maxlength="40" data-sn="${s.id}" style="flex:1;min-width:0" aria-label="Пән атауы"><button class="btn ghost sm" data-a="delsub" data-id="${s.id}" aria-label="${esc(s.name)} пәнін жою">Жою</button></div>`).join('')||'<div class="mute">Пән жоқ</div>'}
  <h2>Жаңа пән</h2><div class="srow"><input id="ns-n" maxlength="40" placeholder="Пән атауы" aria-label="Пән атауы"><input id="ns-c" type="color" value="#2B6CB0" aria-label="Түсі"><button class="btn" data-a="addsub">Қосу</button></div></div>`;
 }
 const SP={today:{v:[['today','Бүгін'],['rep','Куратор есебі']]},plan:{v:[['dp','Күндік жоспар'],['week','Апталық жоспар'],['board','Тақта'],['plans','Дайын жоспарлар']]},learn:{v:[['quiz','Квиздер'],['mist','Қателер'],['notes','Жазбалар'],['timer','Таймер']]},grow:{v:[['wr','Апталық рейтинг'],['mr','Айлық рейтинг'],['ready','Дайындық'],['stats','Статистика'],['exam','ҰБТ мақсаты']]}};
 const spaceOf=v=>v=='take'?'learn':Object.keys(SP).find(k=>SP[k].v.some(x=>x[0]==v))||null,lastIn={};
 function go(x){if(SP[x])x=lastIn[x]||SP[x].v[0][0];view=x;dpScroll=(x=='dp');const sp=spaceOf(x);if(sp)lastIn[sp]=x;render();scrollTo(0,0);const ap=$('#app');ap.classList.remove('vin');void ap.offsetWidth;ap.classList.add('vin');setTimeout(()=>ap.classList.remove('vin'),450)}
-function render(){
+function render(){queueMicrotask(dayDraw);
  ens();applyProfile();const sp=spaceOf(view),vs=sp?SP[sp].v:[],cur=view=='take'?'quiz':view;
  const sn=vs.length>1?`<nav class="sub" aria-label="Бөлімшелер">${vs.map(([k,l])=>`<button data-a="nav" data-x="${k}" aria-current="${k==cur}">${l}</button>`).join('')}</nav>`:'';
  const ow=$('.tlw'),oy=ow?ow.scrollTop:null;
@@ -584,7 +593,7 @@ function openDlg(id,date){
  $('#dt').textContent=t?'Тапсырманы өзгерту':'Жаңа тапсырма';$('#f-title').value=t?t.title:'';
  $('#f-sub').innerHTML=S.subs.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')||'<option value="">Пәнсіз</option>';
  $('#f-sub').value=t?t.subj:(S.subs[0]?S.subs[0].id:'');$('#f-date').value=t?t.date:(date||today());{const [h,m]=(t&&t.time||'').split(':');$('#f-h').value=h||'';$('#f-m').value=m||'00'}
- $('#f-prio').value=t?t.prio:2;$('#f-note').value=t?(t.note||''):'';dF=t&&t.files?t.files.map(x=>({...x})):[];dNew=[];dDel=[];drawF();$('#del').hidden=!t;if(!t&&view=='week'&&wf)$('#f-sub').value=wf;cm=$('#f-date').value.slice(0,7);dsync();$('#dlg').showModal();$('#f-title').focus();
+ $('#f-prio').value=t?t.prio:2;{const u=t&&t.du||0;$('#f-du').innerHTML=[...new Set([0,15,30,45,60,90,120,180,u])].sort((a,b)=>a-b).map(m=>`<option value="${m}">${m?dur(m):'Авто (30–60 мин)'}</option>`).join('');$('#f-du').value=u}$('#f-note').value=t?(t.note||''):'';dF=t&&t.files?t.files.map(x=>({...x})):[];dNew=[];dDel=[];drawF();$('#del').hidden=!t;if(!t&&view=='week'&&wf)$('#f-sub').value=wf;cm=$('#f-date').value.slice(0,7);dsync();$('#dlg').showModal();$('#f-title').focus();
 }
 let cm='';
 function dsync(){const sv_=$('#f-sub').value,d=$('#f-date').value,h=$('#f-h').value,tm_=h?h+':'+$('#f-m').value:'',b=(f,v,on,txt,x='')=>`<button type="button" data-f="${f}" data-v="${v}" aria-pressed="${on}" ${x}>${txt}</button>`;
@@ -608,7 +617,7 @@ const sEnd=()=>{if(!sdr)return;sdr=null;subOrder();render()};document.addEventLi
 document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.hnd');if(!h||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const id=h.closest('.sr').dataset.sid,i=sIdx(id),j=i+(e.key=='ArrowUp'?-1:1);if(!S.subs[j])return;[S.subs[i],S.subs[j]]=[S.subs[j],S.subs[i]];save();render();$(`.sr[data-sid="${id}"] .hnd`).focus()});
 function saveTask(){
  const title=$('#f-title').value.trim();if(!title){$('#f-title').focus();return}
- const v={title,subj:$('#f-sub').value,date:$('#f-date').value||today(),time:$('#f-h').value?$('#f-h').value+':'+$('#f-m').value:'',prio:+$('#f-prio').value,note:$('#f-note').value.trim(),files:dF};
+ const v={title,subj:$('#f-sub').value,date:$('#f-date').value||today(),time:$('#f-h').value?$('#f-h').value+':'+$('#f-m').value:'',prio:+$('#f-prio').value,du:+$('#f-du').value,note:$('#f-note').value.trim(),files:dF};
  if(editing)Object.assign(editing,v);else S.tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),status:'todo',doneAt:null,...v});
  $('#dlg').close();save();render();fdel(dDel);dNew=[];dDel=[];
 }
@@ -882,7 +891,7 @@ KT(),
 ]}};
 let plD='';
 const nmon=()=>addD(today(),(8-dt(today()).getDay())%7);
-function planSub(key){const[nm,col]=SUBJ[key];let sb=S.subs.find(x=>x.name==nm);if(!sb){sb={id:'s'+Date.now().toString(36)+key,name:nm,color:col};S.subs.push(sb)}return sb}
+function planSub(key){const[nm,col]=SUBJ[key];let sb=S.subs.find(x=>x.key==key)||S.subs.find(x=>x.name==nm);if(!sb){sb={id:'s'+Date.now().toString(36)+key,name:nm,color:col};S.subs.push(sb)}return sb}
 function dayNote(i){if(i>=28)return (i+1)+'-күн, қайталау';const w=Math.floor(i/7)+1,d=i%7;return d<5?w+'-апта, '+(d+1)+'-күн':w+'-апта, демалыс күні: қалып қойғанды жап'}
 function addPlan(k,start){
  const P=PLANS[k];S.tasks=S.tasks.filter(t=>t.plan!=k);let n=0;
@@ -1153,6 +1162,43 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a=='focus')fxOpen(b.dataset.id);else if(a=='fxq')fxQ();else if(a=='fxp')fxPause();else if(a=='fxd')fxDone();else if(a=='fxagain')fxAgain();
  else if(a=='rsopen')rsOpen();else if(a=='rsgo')rsGo();else if(a=='rsno')$('#drs').close();
  else if(a=='gorev'){nextRev();go('mist')}else if(a=='exp')expJson()});
+
+/* ---------- day details ---------- */
+const dur=m=>[m>=60?Math.floor(m/60)+' сағ':'',m%60?m%60+' мин':''].filter(Boolean).join(' ')||'0 мин';
+const estLeft=l=>l.filter(t=>t.status!='done').reduce((a,t)=>a+dpDur(t),0);
+var moved=null;
+var dayD=null;
+const dayTasks=()=>S.tasks.filter(t=>t.date==dayD).sort(wsort);
+function dayDraw(){
+  const o=$('#day');if(!o||!o.open)return;
+  const l=dayTasks(),n=l.length,dn=l.filter(t=>t.status=='done').length,left=n-dn,pc=n?Math.round(dn/n*100):0,
+  free=Math.floor((new Date().setHours(24,0,0,0)-Date.now())/6e4),to=addD(dayD,1)<today()?today():addD(dayD,1),
+  min=Math.round(S.sessions.filter(x=>x.date==dayD).reduce((a,x)=>a+x.min,0)),g=new Map();
+  l.forEach(t=>{if(!g.has(t.subj))g.set(t.subj,[]);g.get(t.subj).push(t)});
+  const msg=!n?'Бұл күн әзірге бос':!left?'Бәрі орындалды. Жарайсың!':!dn?n+' тапсырма күтіп тұр. Біреуінен баста':pc>=50?'Жартысынан астың, '+left+' қалды':'Бастама жасалды, '+left+' қалды';
+  o.innerHTML=`<div class="dy"><div class="dy-top"><button class="btn ghost sm" data-dy="-1" aria-label="Алдыңғы күн">←</button><div class="mute">${fmt(dayD)}${dayD==today()?', бүгін':''}</div><div class="dy-r" style="border:0;padding:0"><button class="btn ghost sm" data-dy="1" aria-label="Келесі күн">→</button><button class="btn ghost sm" data-dy="x" aria-label="Жабу">✕</button></div></div>
+  <h2 id="day-h">${DL[(dt(dayD).getDay()+6)%7]}</h2><div class="mute">${msg}</div>${left?`<div class="dy-e">Қалғанына шамамен <b>${dur(estLeft(l))}</b>${dayD==today()&&estLeft(l)>free?`<span>Түн ортасына дейін ${dur(free)} ғана қалды, бір бөлігін ертеңге қалдырған жөн.</span>`:''}</div>`:''}
+  <div class="dy-n"><div><b>${n}</b><span>барлығы</span></div><div><b>${dn}</b><span>орындалды</span></div><div><b>${left}</b><span>қалды</span></div><div><b>${min}</b><span>фокус, мин</span></div></div>
+  <div class="pb"><b style="width:${pc}%"></b></div>
+  ${[...g].map(([id,a])=>{const u=sub(id);return `<section class="dy-g" style="--c:${u.color}"><div><span>${esc(u.name)}</span><span>${a.filter(t=>t.status=='done').length}/${a.length}</span></div>${a.map((t,i)=>`<div class="dy-r ${t.status=='done'?'done':''}"><button class="chk" data-a="chk" data-id="${t.id}" aria-label="Дайын">${t.status=='done'?'✓':''}</button><div class="b" data-a="edit" data-id="${t.id}" tabindex="0">${esc(t.title)}<small>${[t.status!='done'?'≈ '+dur(dpDur(t)):'',t.time?'Дедлайн '+t.time:'',t.note?esc(t.note.slice(0,90)):'',t.files&&t.files.length?'Файл: '+t.files.length:''].filter(Boolean).join(', ')}</small></div></div>`).join('')}</section>`}).join('')}
+  <div class="dy-f"><button class="btn" data-a="add" data-x="${dayD}">+ Тапсырма қосу</button>${n?'<button class="btn ghost" data-dy="copy">Жоспарды көшіру</button>':''}${left?`<button class="btn ghost" data-dy="move">Қалғанын ${to==today()?'бүгінге':to==addD(today(),1)?'ертеңге':fmt(to)+' күніне'} көшіру (${left})</button>`:''}${moved&&moved.from==dayD?`<button class="btn ghost" data-dy="undo">Көшіруді қайтару (${moved.l.length})</button>`:''}</div></div>`;
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-day]');let o=$('#day');
+  if(m&&S){if(!o){o=document.createElement('dialog');o.id='day';o.setAttribute('aria-labelledby','day-h');o.addEventListener('click',v=>{if(v.target===o)o.close()});document.body.append(o)}dayD=m.dataset.day;o.showModal();dayDraw();o.scrollTop=0;return}
+  const b=e.target.closest('[data-dy]');if(!b)return;const v=b.dataset.dy;
+  if(v=='x')o.close();
+  else if(v=='move'){const to=addD(dayD,1)<today()?today():addD(dayD,1),l=dayTasks().filter(t=>t.status!='done');moved={from:dayD,l:l.map(t=>({t,date:t.date,st:t.st,sd:t.sd}))};l.forEach(t=>{t.date=to;delete t.st;delete t.sd});save();render()}
+  else if(v=='undo'){moved.l.forEach(({t,date,st,sd})=>{t.date=date;if(st)t.st=st;if(sd)t.sd=sd});moved=null;save();render()}
+  else if(v=='copy'){const text=fmt(dayD)+' жоспары:\n'+dayTasks().map((t,i)=>(i+1)+'. '+sub(t.subj).name+': '+t.title+(t.status=='done'?' ✓':'')).join('\n');navigator.clipboard.writeText(text).then(()=>{b.textContent='Көшірілді'},()=>{b.textContent='Көшірілмеді'})}
+  else{dayD=addD(dayD,+v);dayDraw()}
+});
+document.addEventListener('change',e=>{
+  const g=e.target,id=g.dataset&&(g.dataset.sc||g.dataset.sn);if(!id||!S)return;const u=S.subs.find(x=>x.id==id);if(!u)return;
+  if(g.dataset.sc)u.color=g.value;
+  else{const n=g.value.trim();if(!n){g.value=u.name;return}if(!u.key){const k=Object.keys(SUBJ).find(k=>SUBJ[k][0]==u.name);if(k)u.key=k}u.name=n}
+  save();toast('Сақталды');
+});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
